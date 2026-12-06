@@ -1,0 +1,33 @@
+# yara lab_rules.yar .   (YARA 4.6.0)
+EICAR_Test_File ./S1_eicar.com
+Generic_URL_Weak ./S2_benign_ls.elf
+Generic_URL_Weak ./S4_sim_indicators.exe
+Generic_URL_Weak ./S5_sim_indicators.elf
+SIM_Indicator_Strings ./S4_sim_indicators.exe
+SIM_Indicator_Strings ./S5_sim_indicators.elf
+UPX_Packed_PE ./S6_sim_indicators_packed.exe
+
+# yara -s (matched strings and offsets)
+SIM_Indicator_Strings S4_sim_indicators.exe
+0x8407:$url: update-check.example.invalid
+0x848b:$run: CurrentVersion\Run
+0x849e:$cmd: cmd.exe /c
+0x84cf:$mark: STATIC-LAB-MARKER
+Generic_URL_Weak S4_sim_indicators.exe
+0x8400:$h: http://update-check.example.invalid
+SIM_Indicator_Strings S5_sim_indicators.elf
+0x2014:$url: update-check.example.invalid
+0x2008:$wget: wget http
+0x204b:$cron: /etc/cron.d/
+0x206c:$mark: STATIC-LAB-MARKER
+Generic_URL_Weak S5_sim_indicators.elf
+0x200d:$h: http://update-check.example.invalid
+UPX_Packed_PE S6_sim_indicators_packed.exe
+0x188:$s0: UPX0
+0x1b0:$s1: UPX1
+0x205:$magic: UPX!
+
+# False-positive test: first 500 entries of /usr/bin
+    147 Generic_URL_Weak
+# SIM_Indicator_Strings, UPX_Packed_PE and EICAR_Test_File: 0 matches
+# Scan time for the six samples: real 0.01 s
